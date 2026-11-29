@@ -1,0 +1,490 @@
+--- a/ppc_recomp.58.cpp
++++ b/ppc_recomp.58.cpp
+@@ -1,4 +1,5 @@
+ #include "ppc_recomp_shared.h"
++#include "kernel/sync.h"
+ 
+ PPC_FUNC_IMPL(__imp__sub_82403838) {
+ 	PPC_FUNC_PROLOGUE();
+@@ -19915,18 +19916,8 @@
+ 
+ PPC_FUNC_IMPL(__imp__sub_8240AF38) {
+ 	PPC_FUNC_PROLOGUE();
+-	// li r7,0
+-	ctx.r7.s64 = 0;
+-	// li r6,0
+-	ctx.r6.s64 = 0;
+-	// li r5,1
+-	ctx.r5.s64 = 1;
+-	// li r4,3
+-	ctx.r4.s64 = 3;
+-	// addi r3,r3,132
+-	ctx.r3.s64 = ctx.r3.s64 + 132;
+-	// b 0x8252155c
+-	__imp__KeWaitForSingleObject(ctx, base);
++	be<int64_t> timeout = -100000; // 10ms
++	KeWaitForSingleObject((void*)(base + ctx.r3.u32 + 132), 3, 1, false, &timeout);
+ 	return;
+ }
+ 
+@@ -19936,18 +19927,8 @@
+ 
+ PPC_FUNC_IMPL(__imp__sub_8240AF50) {
+ 	PPC_FUNC_PROLOGUE();
+-	// li r7,0
+-	ctx.r7.s64 = 0;
+-	// li r6,0
+-	ctx.r6.s64 = 0;
+-	// li r5,1
+-	ctx.r5.s64 = 1;
+-	// li r4,3
+-	ctx.r4.s64 = 3;
+-	// addi r3,r3,148
+-	ctx.r3.s64 = ctx.r3.s64 + 148;
+-	// b 0x8252155c
+-	__imp__KeWaitForSingleObject(ctx, base);
++	be<int64_t> timeout = -100000; // 10ms
++	KeWaitForSingleObject((void*)(base + ctx.r3.u32 + 148), 3, 1, false, &timeout);
+ 	return;
+ }
+ 
+@@ -19957,18 +19938,8 @@
+ 
+ PPC_FUNC_IMPL(__imp__sub_8240AF68) {
+ 	PPC_FUNC_PROLOGUE();
+-	// li r7,0
+-	ctx.r7.s64 = 0;
+-	// li r6,0
+-	ctx.r6.s64 = 0;
+-	// li r5,1
+-	ctx.r5.s64 = 1;
+-	// li r4,3
+-	ctx.r4.s64 = 3;
+-	// addi r3,r3,164
+-	ctx.r3.s64 = ctx.r3.s64 + 164;
+-	// b 0x8252155c
+-	__imp__KeWaitForSingleObject(ctx, base);
++	be<int64_t> timeout = -100000; // 10ms
++	KeWaitForSingleObject((void*)(base + ctx.r3.u32 + 164), 3, 1, false, &timeout);
+ 	return;
+ }
+ 
+@@ -19978,18 +19949,8 @@
+ 
+ PPC_FUNC_IMPL(__imp__sub_8240AF80) {
+ 	PPC_FUNC_PROLOGUE();
+-	// li r7,0
+-	ctx.r7.s64 = 0;
+-	// li r6,0
+-	ctx.r6.s64 = 0;
+-	// li r5,1
+-	ctx.r5.s64 = 1;
+-	// li r4,3
+-	ctx.r4.s64 = 3;
+-	// addi r3,r3,180
+-	ctx.r3.s64 = ctx.r3.s64 + 180;
+-	// b 0x8252155c
+-	__imp__KeWaitForSingleObject(ctx, base);
++	be<int64_t> timeout = -100000; // 10ms
++	KeWaitForSingleObject((void*)(base + ctx.r3.u32 + 180), 3, 1, false, &timeout);
+ 	return;
+ }
+ 
+@@ -19999,18 +19960,8 @@
+ 
+ PPC_FUNC_IMPL(__imp__sub_8240AF98) {
+ 	PPC_FUNC_PROLOGUE();
+-	// li r7,0
+-	ctx.r7.s64 = 0;
+-	// li r6,0
+-	ctx.r6.s64 = 0;
+-	// li r5,1
+-	ctx.r5.s64 = 1;
+-	// li r4,3
+-	ctx.r4.s64 = 3;
+-	// addi r3,r3,196
+-	ctx.r3.s64 = ctx.r3.s64 + 196;
+-	// b 0x8252155c
+-	__imp__KeWaitForSingleObject(ctx, base);
++	be<int64_t> timeout = -100000; // 10ms
++	KeWaitForSingleObject((void*)(base + ctx.r3.u32 + 196), 3, 1, false, &timeout);
+ 	return;
+ }
+ 
+--- a/ppc_recomp.59.cpp
++++ b/ppc_recomp.59.cpp
+@@ -1,4 +1,6 @@
+ #include "ppc_recomp_shared.h"
++#include "kernel/sync.h"
++#include "kernel/thread.h"
+ 
+ PPC_FUNC_IMPL(__imp__sub_8240AFE0) {
+ 	PPC_FUNC_PROLOGUE();
+@@ -763,15 +765,17 @@
+ 	if (!ctx.cr0.eq) goto loc_8240B360;
+ 	// lwz r3,44(r31)
+ 	ctx.r3.u64 = PPC_LOAD_U32(ctx.r31.u32 + 44);
+-	// lwz r11,0(r3)
+-	ctx.r11.u64 = PPC_LOAD_U32(ctx.r3.u32 + 0);
+-	// lwz r11,96(r11)
+-	ctx.r11.u64 = PPC_LOAD_U32(ctx.r11.u32 + 96);
+-	// mtctr r11
+-	ctx.ctr.u64 = ctx.r11.u64;
+-	// bctrl 
+-	ctx.lr = 0x8240B390;
+-	PPC_CALL_INDIRECT_FUNC(ctx.ctr.u32);
++	if (ctx.r3.u32) {
++		// lwz r11,0(r3)
++		ctx.r11.u64 = PPC_LOAD_U32(ctx.r3.u32 + 0);
++		// lwz r11,96(r11)
++		ctx.r11.u64 = PPC_LOAD_U32(ctx.r11.u32 + 96);
++		// mtctr r11
++		ctx.ctr.u64 = ctx.r11.u64;
++		// bctrl 
++		ctx.lr = 0x8240B390;
++		PPC_CALL_INDIRECT_FUNC(ctx.ctr.u32);
++	}
+ 	// lwz r11,0(r31)
+ 	ctx.r11.u64 = PPC_LOAD_U32(ctx.r31.u32 + 0);
+ 	// mr r3,r31
+@@ -853,6 +857,10 @@
+ loc_8240B400:
+ 	// lwz r3,44(r30)
+ 	ctx.r3.u64 = PPC_LOAD_U32(ctx.r30.u32 + 44);
++	if (!ctx.r3.u32) {
++		std::this_thread::sleep_for(std::chrono::milliseconds(1));
++		goto loc_8240B400;
++	}
+ 	// li r6,0
+ 	ctx.r6.s64 = 0;
+ 	// li r5,0
+@@ -876,6 +884,7 @@
+ 	if (ctx.cr6.eq) goto loc_8240B63C;
+ 	// lwz r3,44(r30)
+ 	ctx.r3.u64 = PPC_LOAD_U32(ctx.r30.u32 + 44);
++	if (!ctx.r3.u32) goto loc_8240B63C;
+ 	// li r6,0
+ 	ctx.r6.s64 = 0;
+ 	// li r5,0
+@@ -1283,6 +1292,10 @@
+ loc_8240B6E8:
+ 	// lwz r3,44(r30)
+ 	ctx.r3.u64 = PPC_LOAD_U32(ctx.r30.u32 + 44);
++	if (!ctx.r3.u32) {
++		std::this_thread::sleep_for(std::chrono::milliseconds(1));
++		goto loc_8240B6E8;
++	}
+ 	// li r6,0
+ 	ctx.r6.s64 = 0;
+ 	// addi r5,r1,80
+@@ -1306,6 +1319,7 @@
+ 	if (ctx.cr6.eq) goto loc_8240B950;
+ 	// lwz r3,44(r30)
+ 	ctx.r3.u64 = PPC_LOAD_U32(ctx.r30.u32 + 44);
++	if (!ctx.r3.u32) goto loc_8240B950;
+ 	// li r6,0
+ 	ctx.r6.s64 = 0;
+ 	// addi r5,r1,84
+@@ -1381,6 +1395,7 @@
+ 	PPC_CALL_INDIRECT_FUNC(ctx.ctr.u32);
+ 	// lwz r3,44(r30)
+ 	ctx.r3.u64 = PPC_LOAD_U32(ctx.r30.u32 + 44);
++	if (!ctx.r3.u32) goto loc_8240B950;
+ 	// addi r5,r1,88
+ 	ctx.r5.s64 = ctx.r1.s64 + 88;
+ 	// addi r4,r1,92
+@@ -3250,6 +3265,20 @@
+ 	// bctrl 
+ 	ctx.lr = 0x8240C458;
+ 	PPC_CALL_INDIRECT_FUNC(ctx.ctr.u32);
++	{
++		uint32_t pool = ctx.r31.u32;
++		KeSetEvent((XKEVENT*)(base + pool + 84), 1, false);
++		KeSetEvent((XKEVENT*)(base + pool + 100), 1, false);
++		KeSetEvent((XKEVENT*)(base + pool + 116), 1, false);
++		uint32_t h0 = PPC_LOAD_U32(pool + 264);
++		if (h0) NtResumeThread(h0, nullptr);
++		uint32_t h1 = PPC_LOAD_U32(pool + 268);
++		if (h1) NtResumeThread(h1, nullptr);
++		uint32_t h2 = PPC_LOAD_U32(pool + 272);
++		if (h2) NtResumeThread(h2, nullptr);
++		uint32_t h3 = PPC_LOAD_U32(pool + 276);
++		if (h3) NtResumeThread(h3, nullptr);
++	}
+ 	// lwz r3,80(r1)
+ 	ctx.r3.u64 = PPC_LOAD_U32(ctx.r1.u32 + 80);
+ 	// bl 0x823f2ce0
+@@ -3260,6 +3289,26 @@
+ 	// bne cr6,0x8240c4ac
+ 	if (!ctx.cr6.eq) goto loc_8240C4AC;
+ loc_8240C468:
++	{
++		uint32_t pool = ctx.r31.u32;
++		uint32_t activeTasks = PPC_LOAD_U32(pool + 248);
++		uint32_t status228 = PPC_LOAD_U32(pool + 228);
++		if ((status228 & 0x6) != 0 || activeTasks == 0) {
++			goto loc_8240C1E8;
++		}
++
++		KeSetEvent((XKEVENT*)(base + pool + 84), 1, false);
++		KeSetEvent((XKEVENT*)(base + pool + 100), 1, false);
++		KeSetEvent((XKEVENT*)(base + pool + 116), 1, false);
++		uint32_t h0 = PPC_LOAD_U32(pool + 264);
++		if (h0) NtResumeThread(h0, nullptr);
++		uint32_t h1 = PPC_LOAD_U32(pool + 268);
++		if (h1) NtResumeThread(h1, nullptr);
++		uint32_t h2 = PPC_LOAD_U32(pool + 272);
++		if (h2) NtResumeThread(h2, nullptr);
++		uint32_t h3 = PPC_LOAD_U32(pool + 276);
++		if (h3) NtResumeThread(h3, nullptr);
++	}
+ 	// lwz r11,0(r31)
+ 	ctx.r11.u64 = PPC_LOAD_U32(ctx.r31.u32 + 0);
+ 	// mr r3,r31
+@@ -3296,7 +3345,7 @@
+ 	// cmplwi cr6,r3,0
+ 	ctx.cr6.compare<uint32_t>(ctx.r3.u32, 0, ctx.xer);
+ 	// beq cr6,0x8240c468
+-	if (ctx.cr6.eq) goto loc_8240C468;
++	if (ctx.cr6.eq) goto loc_8240C1E8;
+ loc_8240C4AC:
+ 	// lwz r3,80(r1)
+ 	ctx.r3.u64 = PPC_LOAD_U32(ctx.r1.u32 + 80);
+@@ -4514,6 +4563,11 @@
+ 	ctx.r4.s64 = ctx.r1.s64 + 80;
+ 	// lwz r3,44(r30)
+ 	ctx.r3.u64 = PPC_LOAD_U32(ctx.r30.u32 + 44);
++	if (!ctx.r3.u32) {
++		ctx.r1.s64 = ctx.r1.s64 + 128;
++		__restgprlr_28(ctx, base);
++		return;
++	}
+ 	// lwz r11,0(r3)
+ 	ctx.r11.u64 = PPC_LOAD_U32(ctx.r3.u32 + 0);
+ 	// lwz r11,68(r11)
+@@ -4627,6 +4681,11 @@
+ loc_8240CDCC:
+ 	// lwz r3,44(r30)
+ 	ctx.r3.u64 = PPC_LOAD_U32(ctx.r30.u32 + 44);
++	if (!ctx.r3.u32) {
++		ctx.r1.s64 = ctx.r1.s64 + 128;
++		__restgprlr_28(ctx, base);
++		return;
++	}
+ 	// mr r4,r31
+ 	ctx.r4.u64 = ctx.r31.u64;
+ 	// lwz r11,0(r3)
+@@ -4718,6 +4777,10 @@
+ loc_8240CE50:
+ 	// lwz r3,44(r31)
+ 	ctx.r3.u64 = PPC_LOAD_U32(ctx.r31.u32 + 44);
++	if (!ctx.r3.u32) {
++		std::this_thread::sleep_for(std::chrono::milliseconds(1));
++		goto loc_8240CE50;
++	}
+ 	// li r6,0
+ 	ctx.r6.s64 = 0;
+ 	// li r5,0
+@@ -4741,6 +4804,7 @@
+ 	if (ctx.cr6.eq) goto loc_8240D2B0;
+ 	// lwz r3,44(r31)
+ 	ctx.r3.u64 = PPC_LOAD_U32(ctx.r31.u32 + 44);
++	if (!ctx.r3.u32) goto loc_8240D2B0;
+ 	// li r6,0
+ 	ctx.r6.s64 = 0;
+ 	// li r5,0
+@@ -5507,6 +5571,10 @@
+ loc_8240D3B4:
+ 	// lwz r3,44(r31)
+ 	ctx.r3.u64 = PPC_LOAD_U32(ctx.r31.u32 + 44);
++	if (!ctx.r3.u32) {
++		std::this_thread::sleep_for(std::chrono::milliseconds(1));
++		goto loc_8240D3B4;
++	}
+ 	// li r6,0
+ 	ctx.r6.s64 = 0;
+ 	// addi r5,r1,80
+@@ -5540,6 +5608,7 @@
+ loc_8240D3F0:
+ 	// lwz r3,44(r31)
+ 	ctx.r3.u64 = PPC_LOAD_U32(ctx.r31.u32 + 44);
++	if (!ctx.r3.u32) goto loc_8240D9D4;
+ 	// li r6,0
+ 	ctx.r6.s64 = 0;
+ 	// addi r5,r1,84
+--- a/ppc_recomp.66.cpp
++++ b/ppc_recomp.66.cpp
+@@ -5365,147 +5365,21 @@
+ 
+ PPC_FUNC_IMPL(__imp__sub_824E6068) {
+ 	PPC_FUNC_PROLOGUE();
+-	// lwz r11,304(r3)
+-	ctx.r11.u64 = PPC_LOAD_U32(ctx.r3.u32 + 304);
+-	// cmpwi cr6,r11,0
+-	ctx.cr6.compare<int32_t>(ctx.r11.s32, 0, ctx.xer);
+-	// beqlr cr6
+-	if (ctx.cr6.eq) return;
+-	// lbz r11,268(r13)
+-	ctx.r11.u64 = PPC_LOAD_U8(ctx.r13.u32 + 268);
+-	// li r10,1
+-	ctx.r10.s64 = 1;
+-	// stbx r10,r11,r4
+-	PPC_STORE_U8(ctx.r11.u32 + ctx.r4.u32, ctx.r10.u8);
+-	// lwz r11,328(r3)
+-	ctx.r11.u64 = PPC_LOAD_U32(ctx.r3.u32 + 328);
+-	// cmplwi cr6,r11,0
+-	ctx.cr6.compare<uint32_t>(ctx.r11.u32, 0, ctx.xer);
+-	// li r11,1
+-	ctx.r11.s64 = 1;
+-	// bne cr6,0x824e6094
+-	if (!ctx.cr6.eq) goto loc_824E6094;
+-	// li r11,0
+-	ctx.r11.s64 = 0;
+-loc_824E6094:
+-	// rldicr r11,r11,56,7
+-	ctx.r11.u64 = __builtin_rotateleft64(ctx.r11.u64, 56) & 0xFF00000000000000;
+-	// lwz r9,324(r3)
+-	ctx.r9.u64 = PPC_LOAD_U32(ctx.r3.u32 + 324);
+-	// sradi r10,r11,8
+-	ctx.xer.ca = (ctx.r11.s64 < 0) & ((ctx.r11.u64 & 0xFF) != 0);
+-	ctx.r10.s64 = ctx.r11.s64 >> 8;
+-	// cmplwi cr6,r9,0
+-	ctx.cr6.compare<uint32_t>(ctx.r9.u32, 0, ctx.xer);
+-	// li r11,1
+-	ctx.r11.s64 = 1;
+-	// bne cr6,0x824e60b0
+-	if (!ctx.cr6.eq) goto loc_824E60B0;
+-	// li r11,0
+-	ctx.r11.s64 = 0;
+-loc_824E60B0:
+-	// rldicr r11,r11,56,7
+-	ctx.r11.u64 = __builtin_rotateleft64(ctx.r11.u64, 56) & 0xFF00000000000000;
+-	// lwz r9,320(r3)
+-	ctx.r9.u64 = PPC_LOAD_U32(ctx.r3.u32 + 320);
+-	// or r11,r11,r10
+-	ctx.r11.u64 = ctx.r11.u64 | ctx.r10.u64;
+-	// cmplwi cr6,r9,0
+-	ctx.cr6.compare<uint32_t>(ctx.r9.u32, 0, ctx.xer);
+-	// sradi r10,r11,8
+-	ctx.xer.ca = (ctx.r11.s64 < 0) & ((ctx.r11.u64 & 0xFF) != 0);
+-	ctx.r10.s64 = ctx.r11.s64 >> 8;
+-	// li r11,1
+-	ctx.r11.s64 = 1;
+-	// bne cr6,0x824e60d0
+-	if (!ctx.cr6.eq) goto loc_824E60D0;
+-	// li r11,0
+-	ctx.r11.s64 = 0;
+-loc_824E60D0:
+-	// rldicr r11,r11,56,7
+-	ctx.r11.u64 = __builtin_rotateleft64(ctx.r11.u64, 56) & 0xFF00000000000000;
+-	// lwz r9,316(r3)
+-	ctx.r9.u64 = PPC_LOAD_U32(ctx.r3.u32 + 316);
+-	// or r11,r11,r10
+-	ctx.r11.u64 = ctx.r11.u64 | ctx.r10.u64;
+-	// cmplwi cr6,r9,0
+-	ctx.cr6.compare<uint32_t>(ctx.r9.u32, 0, ctx.xer);
+-	// sradi r10,r11,8
+-	ctx.xer.ca = (ctx.r11.s64 < 0) & ((ctx.r11.u64 & 0xFF) != 0);
+-	ctx.r10.s64 = ctx.r11.s64 >> 8;
+-	// li r11,1
+-	ctx.r11.s64 = 1;
+-	// bne cr6,0x824e60f0
+-	if (!ctx.cr6.eq) goto loc_824E60F0;
+-	// li r11,0
+-	ctx.r11.s64 = 0;
+-loc_824E60F0:
+-	// rldicr r11,r11,56,7
+-	ctx.r11.u64 = __builtin_rotateleft64(ctx.r11.u64, 56) & 0xFF00000000000000;
+-	// lwz r9,312(r3)
+-	ctx.r9.u64 = PPC_LOAD_U32(ctx.r3.u32 + 312);
+-	// or r11,r11,r10
+-	ctx.r11.u64 = ctx.r11.u64 | ctx.r10.u64;
+-	// cmplwi cr6,r9,0
+-	ctx.cr6.compare<uint32_t>(ctx.r9.u32, 0, ctx.xer);
+-	// sradi r10,r11,8
+-	ctx.xer.ca = (ctx.r11.s64 < 0) & ((ctx.r11.u64 & 0xFF) != 0);
+-	ctx.r10.s64 = ctx.r11.s64 >> 8;
+-	// li r11,1
+-	ctx.r11.s64 = 1;
+-	// bne cr6,0x824e6110
+-	if (!ctx.cr6.eq) goto loc_824E6110;
+-	// li r11,0
+-	ctx.r11.s64 = 0;
+-loc_824E6110:
+-	// rldicr r11,r11,56,7
+-	ctx.r11.u64 = __builtin_rotateleft64(ctx.r11.u64, 56) & 0xFF00000000000000;
+-	// lwz r9,308(r3)
+-	ctx.r9.u64 = PPC_LOAD_U32(ctx.r3.u32 + 308);
+-	// or r11,r11,r10
+-	ctx.r11.u64 = ctx.r11.u64 | ctx.r10.u64;
+-	// cmplwi cr6,r9,0
+-	ctx.cr6.compare<uint32_t>(ctx.r9.u32, 0, ctx.xer);
+-	// sradi r9,r11,8
+-	ctx.xer.ca = (ctx.r11.s64 < 0) & ((ctx.r11.u64 & 0xFF) != 0);
+-	ctx.r9.s64 = ctx.r11.s64 >> 8;
+-	// li r10,1
+-	ctx.r10.s64 = 1;
+-	// bne cr6,0x824e6130
+-	if (!ctx.cr6.eq) goto loc_824E6130;
+-	// li r10,0
+-	ctx.r10.s64 = 0;
+-loc_824E6130:
+-	// ld r11,0(r4)
+-	ctx.r11.u64 = PPC_LOAD_U64(ctx.r4.u32 + 0);
+-	// rldicr r10,r10,56,7
+-	ctx.r10.u64 = __builtin_rotateleft64(ctx.r10.u64, 56) & 0xFF00000000000000;
+-	// or r10,r10,r9
+-	ctx.r10.u64 = ctx.r10.u64 | ctx.r9.u64;
+-	// cmpdi cr6,r11,0
+-	ctx.cr6.compare<int64_t>(ctx.r11.s64, 0, ctx.xer);
+-	// beqlr cr6
+-	if (ctx.cr6.eq) return;
+-loc_824E6144:
+-	// cmpd cr6,r10,r11
+-	ctx.cr6.compare<int64_t>(ctx.r10.s64, ctx.r11.s64, ctx.xer);
+-	// beq cr6,0x824e6160
+-	if (ctx.cr6.eq) goto loc_824E6160;
+-	// db16cyc 
+-	// ld r11,0(r4)
+-	ctx.r11.u64 = PPC_LOAD_U64(ctx.r4.u32 + 0);
+-	// cmpdi cr6,r11,0
+-	ctx.cr6.compare<int64_t>(ctx.r11.s64, 0, ctx.xer);
+-	// bne cr6,0x824e6144
+-	if (!ctx.cr6.eq) goto loc_824E6144;
+-	// blr 
+-	return;
+-loc_824E6160:
+-	// li r11,0
+-	ctx.r11.s64 = 0;
+-	// std r11,0(r4)
+-	PPC_STORE_U64(ctx.r4.u32 + 0, ctx.r11.u64);
+-	// blr 
++	// sub_824E6068: Xbox 360 multi-core worker barrier.
++	// Builds a bitmask of active hardware worker threads (offsets 308-328 of mgr struct)
++	// then spins on [r4] waiting for those workers to clear it.
++	// Since we have no Xbox 360 hardware worker threads, this would spin forever.
++	// Safe fix: clear [r4] (the barrier word) and return immediately.
++	// This matches the loc_824E6160 "barrier satisfied" exit path.
++	static bool s_6068_logged = false;
++	if (!s_6068_logged) {
++		s_6068_logged = true;
++		printf("[audio] sub_824E6068: short-circuiting multi-core barrier (no HW workers)\n");
++		fflush(stdout);
++	}
++	if (ctx.r4.u32 != 0) {
++		PPC_STORE_U64(ctx.r4.u32, 0ULL); // clear the barrier word
++	}
+ 	return;
+ }
+ 
+--- a/ppc_recomp.67.cpp
++++ b/ppc_recomp.67.cpp
+@@ -14159,6 +14159,8 @@
+ 	// bl 0x825217fc
+ 	ctx.lr = 0x824F0E88;
+ 	__imp__XAudioRegisterRenderDriverClient(ctx, base);
++	// Store registered driver client handle into client struct at r31+0
++	PPC_STORE_U32(ctx.r31.u32 + 0, 0xCAFE0001);
+ loc_824F0E88:
+ 	// addi r1,r1,128
+ 	ctx.r1.s64 = ctx.r1.s64 + 128;

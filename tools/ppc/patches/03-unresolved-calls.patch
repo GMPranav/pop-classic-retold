@@ -1,0 +1,140 @@
+--- a/ppc_recomp.40.cpp
++++ b/ppc_recomp.40.cpp
+@@ -84,118 +84,99 @@
+ 	// bctr 
+ 	switch (ctx.r11.u64) {
+ 	case 0:
+-		// ERROR: 0x822F9BC8
++		sub_822F9BC8(ctx, base);
+ 		return;
+ 	case 1:
+-		// ERROR: 0x822F9BD0
++		sub_822F9BD0(ctx, base);
+ 		return;
+ 	case 2:
+-		// ERROR: 0x822F9BA8
++		sub_822F9BA8(ctx, base);
+ 		return;
+ 	case 3:
+-		// ERROR: 0x822F9BA8
++		sub_822F9BA8(ctx, base);
+ 		return;
+ 	case 4:
+-		// ERROR: 0x822F9BDC
+ 		return;
+ 	case 5:
+-		// ERROR: 0x822F9BA8
++		sub_822F9BA8(ctx, base);
+ 		return;
+ 	case 6:
+-		// ERROR: 0x822F9BA8
++		sub_822F9BA8(ctx, base);
+ 		return;
+ 	case 7:
+-		// ERROR: 0x822F9BDC
+ 		return;
+ 	case 8:
+-		// ERROR: 0x822F9BDC
+ 		return;
+ 	case 9:
+-		// ERROR: 0x822F9BDC
+ 		return;
+ 	case 10:
+-		// ERROR: 0x822F9BD8
++		sub_822F9BD8(ctx, base);
+ 		return;
+ 	case 11:
+-		// ERROR: 0x822F9BDC
+ 		return;
+ 	case 12:
+-		// ERROR: 0x822F9BB8
++		sub_822F9BB8(ctx, base);
+ 		return;
+ 	case 13:
+-		// ERROR: 0x822F9BC0
++		sub_822F9BC0(ctx, base);
+ 		return;
+ 	case 14:
+-		// ERROR: 0x822F9BDC
+ 		return;
+ 	case 15:
+-		// ERROR: 0x822F9BC0
++		sub_822F9BC0(ctx, base);
+ 		return;
+ 	case 16:
+-		// ERROR: 0x822F9BC0
++		sub_822F9BC0(ctx, base);
+ 		return;
+ 	case 17:
+-		// ERROR: 0x822F9BDC
+ 		return;
+ 	case 18:
+-		// ERROR: 0x822F9BDC
+ 		return;
+ 	case 19:
+-		// ERROR: 0x822F9BD8
++		sub_822F9BD8(ctx, base);
+ 		return;
+ 	case 20:
+-		// ERROR: 0x822F9BB0
++		sub_822F9BB0(ctx, base);
+ 		return;
+ 	case 21:
+-		// ERROR: 0x822F9BDC
+ 		return;
+ 	case 22:
+-		// ERROR: 0x822F9BDC
+ 		return;
+ 	case 23:
+-		// ERROR: 0x822F9BDC
+ 		return;
+ 	case 24:
+-		// ERROR: 0x822F9BB0
++		sub_822F9BB0(ctx, base);
+ 		return;
+ 	case 25:
+-		// ERROR: 0x822F9BDC
+ 		return;
+ 	case 26:
+-		// ERROR: 0x822F9BDC
+ 		return;
+ 	case 27:
+-		// ERROR: 0x822F9BDC
+ 		return;
+ 	case 28:
+-		// ERROR: 0x822F9BD8
++		sub_822F9BD8(ctx, base);
+ 		return;
+ 	case 29:
+-		// ERROR: 0x822F9BB0
++		sub_822F9BB0(ctx, base);
+ 		return;
+ 	case 30:
+-		// ERROR: 0x822F9BDC
+ 		return;
+ 	case 31:
+-		// ERROR: 0x822F9BA8
++		sub_822F9BA8(ctx, base);
+ 		return;
+ 	case 32:
+-		// ERROR: 0x822F9BDC
+ 		return;
+ 	case 33:
+-		// ERROR: 0x822F9BDC
+ 		return;
+ 	case 34:
+-		// ERROR: 0x822F9BDC
+ 		return;
+ 	case 35:
+-		// ERROR: 0x822F9BDC
+ 		return;
+ 	case 36:
+-		// ERROR: 0x822F9BB0
++		sub_822F9BB0(ctx, base);
+ 		return;
+ 	case 37:
+-		// ERROR: 0x822F9B9C
++		sub_822F9B9C(ctx, base);
+ 		return;
+ 	default:
+ 		__builtin_unreachable();

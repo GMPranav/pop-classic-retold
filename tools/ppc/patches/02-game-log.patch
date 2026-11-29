@@ -1,0 +1,48 @@
+--- a/ppc_recomp.38.cpp
++++ b/ppc_recomp.38.cpp
+@@ -19967,6 +19967,11 @@
+ 	// bl 0x822e7348
+ 	ctx.lr = 0x822E7558;
+ 	sub_822E7348(ctx, base);
++	{
++		const char* logMsg = (const char*)(base + ctx.r1.u32 + 80);
++		printf("[GAME LOG] code=%d (0x%X): %s\n", (int)ctx.r30.s32, ctx.r30.u32, logMsg);
++		fflush(stdout);
++	}
+ 	// lwz r11,1388(r31)
+ 	ctx.r11.u64 = PPC_LOAD_U32(ctx.r31.u32 + 1388);
+ 	// cmplwi r11,0
+@@ -19991,7 +19996,12 @@
+ 	ctx.ctr.u64 = ctx.r11.u64;
+ 	// bctrl 
+ 	ctx.lr = 0x822E7588;
+-	PPC_CALL_INDIRECT_FUNC(ctx.ctr.u32);
++	if (ctx.ctr.u32 >= PPC_CODE_BASE && ctx.ctr.u32 < (PPC_CODE_BASE + PPC_CODE_SIZE)) {
++		PPC_CALL_INDIRECT_FUNC(ctx.ctr.u32);
++	} else {
++		printf("[!] sub_822E7528: Bypassing indirect callback to non-code address 0x%08X\n", ctx.ctr.u32);
++		fflush(stdout);
++	}
+ loc_822E7588:
+ 	// cmpwi cr6,r30,3516
+ 	ctx.cr6.compare<int32_t>(ctx.r30.s32, 3516, ctx.xer);
+@@ -20221,6 +20231,9 @@
+ PPC_FUNC_IMPL(__imp__sub_822E76D8) {
+ 	PPC_FUNC_PROLOGUE();
+ 	uint32_t ea{};
++	uint32_t saved_r1 = ctx.r1.u32;
++	uint64_t saved_r11 = ctx.r11.u64;
++	uint64_t saved_lr = ctx.lr;
+ 	// mflr r12
+ 	ctx.r12.u64 = ctx.lr;
+ 	// stw r12,-8(r1)
+@@ -20252,6 +20265,9 @@
+ 	// bl 0x822e7528
+ 	ctx.lr = 0x822E7710;
+ 	sub_822E7528(ctx, base);
++	ctx.r1.u32 = saved_r1;
++	ctx.r11.u64 = saved_r11;
++	ctx.lr = saved_lr;
+ }
+ 
+ PPC_WEAK_FUNC(sub_822E76D8) {

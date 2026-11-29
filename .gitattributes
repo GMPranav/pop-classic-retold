@@ -1,0 +1,11 @@
+# The code generator applies tools/ppc/patches to LF files with `git apply` and copies ppc_context.h verbatim:
+# keep these LF whatever core.autocrlf says.
+*.patch text eol=lf
+*.sh    text eol=lf
+tools/ppc/ppc_context.h text eol=lf
+
+*.bat   text eol=crlf
+
+*.a   binary
+*.lib binary
+*.dll binary

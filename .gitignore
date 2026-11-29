@@ -1,0 +1,42 @@
+# Generated CMake build directories
+/build*/
+
+# Portable toolchains and third-party tool binaries - large, fetched/built per SETUP.md, never committed
+# (tools/cmake and tools/w64devkit may be symlinks to another project's toolchain)
+/tools/cmake
+/tools/cmake/
+/tools/w64devkit
+/tools/w64devkit/
+/tools/xenon/*.exe
+
+# Copyrighted game runtime + assets - never committed
+/game/
+
+# Copyrighted original platform dumps (ROM/XEX extracts) - never committed
+/ref_assets/
+
+# Upstream reference repositories (XenonRecomp, XenosRecomp, UnleashedRecomp, xenia-canary) - clone separately
+/ref_repos/
+
+# Statically recompiled game code: generated from the copyrighted default.xex by tools/run_recomp.py.
+# Only the jump tables are tracked; the customized ppc_context.h, the post-processing rules and the hand patches
+# live in tools/ppc/ and are re-applied on every regeneration.
+/src/ppc/*
+!/src/ppc/pop_switch_tables.toml
+/ppc-verify-*/
+
+# Generated test/diagnostic output
+/screenshots/
+/logs/
+*.log
+*.xkv
+
+# Build artifacts that can end up in src/ or third_party/ from local builds
+*.o
+*.obj
+__pycache__/
+*.pyc
+
+# scratch/: private working area (regeneration/verification output, old logs, one-off scripts, extracted
+# assets derived from the copyrighted game). Anything worth keeping belongs in tools/.
+/scratch/
